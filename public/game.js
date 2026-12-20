@@ -203,11 +203,12 @@ export function blocked(g, x, y, r = R) {
   )
 }
 const shellRadius = 5
+export const BARREL_LENGTH = 38.4
 const eps = 1e-8
 
 // Sweep a shell center along a segment, clipping against expanded barrier faces.
 // A simultaneous hit on perpendicular faces is one corner bounce.
-function impact(g, p, dx, dy) {
+function impact(g, p, dx, dy, r = shellRadius) {
   let f = Infinity,
     flipX = false,
     flipY = false
@@ -218,7 +219,6 @@ function impact(g, p, dx, dy) {
     flipX ||= x
     flipY ||= y
   }
-  const r = shellRadius
   if (abs(dx) > eps) hit(((dx > 0 ? W - r : r) - p.x) / dx, true, false)
   if (abs(dy) > eps) hit(((dy > 0 ? H - r : r) - p.y) / dy, false, true)
   for (const b of g.blocks) {
@@ -269,6 +269,14 @@ function shoot(g, t) {
   t.cd = weapon.interval
   const x = cos(t.a),
     y = sin(t.a)
+  // Check the barrel itself before giving the shell a collision radius.
+  // A gap of even one unit must still allow the normal return shot.
+  const contact = impact(g, t, x * BARREL_LENGTH, y * BARREL_LENGTH, 0)
+  if (contact) {
+    const reach = BARREL_LENGTH * contact.f
+    event(g, 'contact', { id: t.id, x: t.x + x * reach, y: t.y + y * reach })
+    return
+  }
   const muzzle = 36 * (impact(g, t, x * 36, y * 36)?.f ?? 1)
   const s = {
     x: t.x + x * muzzle,

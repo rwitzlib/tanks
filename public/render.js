@@ -1,4 +1,4 @@
-import { W, H, MINE_RADIUS, types } from './game.js'
+import { W, H, MINE_RADIUS, types, BARREL_LENGTH } from './game.js'
 const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d')
 c.scale(2, 2)
@@ -219,7 +219,7 @@ function tank(t, hidden) {
   shadow()
   box(10, -5, 26, 10, 2, gradient(-5, 10, mid, hi, mid, low, dark))
   box(30, -7, 8, 14, 2, gradient(-7, 14, mid, hi, mid, low, dark))
-  box(36, -5, 2.4, 10, 1, dark)
+  box(36, -5, BARREL_LENGTH - 36, 10, 1, dark)
   box(-16, -15, 31, 29, 9, gradient(-15, 29, hi, mid, low))
   box(-14, -13, 26, 24, 7, gradient(-13, 24, hi, mid, mid))
   circle(-2, 0, 10, low)
@@ -232,18 +232,30 @@ export function effects(events) {
     const big = e.type === 'mine' || e.type === 'blast'
     if (big) shake = e.type === 'mine' ? 7 : 4
     if (e.type === 'mine') blasts.push({ x: e.x, y: e.y, age: 0 })
-    if (e.type === 'fire') kicks.set(e.id, performance.now())
+    const contact = e.type === 'contact'
+    if (e.type === 'fire' || contact) kicks.set(e.id, performance.now())
+    if (contact)
+      particles.push({
+        x: e.x,
+        y: e.y - 4,
+        vx: 0,
+        vy: 0,
+        r: 20,
+        color: '#fff5ac',
+        life: 1,
+        duration: 0.16,
+      })
     if (e.type === 'place') continue
-    const n = big ? 40 : 7
+    const n = big ? 40 : contact ? 16 : 7
     for (let i = 0; i < n; i++) {
       const a = Math.random() * tau,
-        v = (big ? 235 : 115) * Math.random()
+        v = (big ? 235 : contact ? 165 : 115) * Math.random()
       particles.push({
         x: e.x,
         y: e.y,
         vx: v * cos(a),
         vy: v * sin(a),
-        r: (big ? 16 : 6) * Math.random() + 2,
+        r: (big ? 16 : contact ? 10 : 6) * Math.random() + 2,
         color: ['#ff7022', '#ffbf25', '#fff6be', '#fff', '#736051'][i % 5],
         life: 1,
         duration: (big ? 0.38 : 0.16) + Math.random() * 0.2,

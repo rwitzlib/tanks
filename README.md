@@ -13,7 +13,7 @@ Select **Host game**, choose **Co-op** or **Duel**, then **Create room**. Send t
 | Drop mine | Space or right click | Mine button |
 | Pause both players | Escape or pause button | Pause button |
 
-One hit knocks a tank out. You can shoot down incoming shells. Your shells bounce once and can hit either player. Each tank can have five shots and two mines in play. Mines break crates and trigger other mines. Pits block movement but allow shots over them.
+One hit knocks a tank out. You can shoot down incoming shells. Your shells bounce once and can hit either player. If the barrel touches a wall or crate when you fire, the shell bursts harmlessly on contact. Each tank can have five shots and two mines in play. Mines break crates and trigger other mines. Pits block movement but allow shots over them.
 
 The dotted line points to the crosshair, including over cover. It shows your aim before any bounce. Co-op displays both players’ guides, while duels show only your own. Hold fire for a burst of up to six shots per second, subject to the five-shell limit. The tracks pivot on sharp turns and reverse when backing up. The turret stays aimed independently.
 
@@ -46,3 +46,11 @@ Use Node.js 22 or newer. Run `npm ci`, then `npm start` and open [localhost](htt
 The Railway project and service are both named `ricochet-tanks`. The initial deployment uses the Railway CLI from this directory. After linking the project, redeploy with `railway up --service ricochet-tanks`. The service listens on the injected `PORT` and exposes `/health` and `/play` for health checks and WebSockets. Use a single replica. Rooms are held in memory and end on disconnect or redeployment. No accounts or database are needed.
 
 See [ART.md](ART.md) for the menu artwork and generation prompt. Game graphics and audio are produced by Canvas and Web Audio.
+
+## Sound credits
+
+The game serves five edited mono WAV files locally. The mixes combine original synthesis with [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings.
+
+- [Tank Tread by 77Pacer](https://freesound.org/people/77Pacer/sounds/425271/) supplies the filtered, crossfaded rattle under the motor and tread rhythm.
+- [NIIIEMAND’s explosion sfx](https://niiiemand.itch.io/niiiemands-explosion-sfx) supplies explosion 09 for the cannon and 01 and 14 for tank and mine blasts.
+- [Impact Sounds by Kenney](https://cc0-sounds.exi.software/collection/kenney_impactsounds/) supplies wood heavy 000, wood medium 000, plate medium 000, tin medium 000, metal medium 001 and metal light 001. The mixes use these for mine placement, ricochets, tread clicks, debris and cannon attack.

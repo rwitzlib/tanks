@@ -1,4 +1,11 @@
 import { create, tick, STEP, W, H, maps } from './game.js'
+import {
+  gameSound,
+  menuClick,
+  soundOn,
+  stopTreads,
+  toggleSound,
+} from './sound.js'
 import { render, effects, reset } from './render.js'
 
 const $ = (sel) => document.querySelector(sel)
@@ -16,44 +23,8 @@ let socket,
   lastFrame,
   bounces = [],
   received = 0
-let sound = localStorage.sound !== 'off',
-  audio
-function tone(from, to, duration, volume = 0.07, wave = 'sine') {
-  if (!sound || !audio) return
-  const f = audio.createOscillator(),
-    gain = audio.createGain(),
-    now = audio.currentTime
-  f.type = wave
-  f.frequency.setValueAtTime(from, now)
-  f.frequency.exponentialRampToValueAtTime(to, now + duration)
-  gain.gain.setValueAtTime(volume, now)
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-  f.connect(gain)
-  gain.connect(audio.destination)
-  f.start()
-  f.stop(now + duration)
-}
-function enableAudio() {
-  if (!window.AudioContext) return
-  audio ??= new AudioContext()
-  if (audio.state === 'suspended') audio.resume()
-}
-function feedback(events) {
-  effects(events)
-  for (const e of events) {
-    if (e.type === 'fire') tone(220, 38, 0.18, 0.13, 'triangle')
-    if (e.type === 'bounce') tone(1260, 620, 0.14, 0.045)
-    if (e.type === 'spark') tone(590, 90, 0.12, 0.05, 'square')
-    if (e.type === 'place') tone(390, 760, 0.14)
-    if (['blast', 'mine'].includes(e.type)) {
-      tone(145, 20, 0.52, 0.24, 'triangle')
-      tone(87, 24, 0.4, 0.08, 'sawtooth')
-    }
-  }
-}
-document.addEventListener('pointerdown', enableAudio)
 document.addEventListener('click', (e) => {
-  if (e.target.closest('button')) tone(540, 860, 0.1)
+  if (e.target.closest('button')) menuClick()
 })
 function tool(id, image, title) {
   const el = $(id)
@@ -62,12 +33,12 @@ function tool(id, image, title) {
   el.setAttribute('aria-label', title)
 }
 function soundIcon() {
+  const sound = soundOn()
   tool('#sound', sound ? 'audio' : 'mute', sound ? 'Mute' : 'Unmute')
 }
 soundIcon()
 $('#sound').onclick = () => {
-  sound = !sound
-  localStorage.sound = sound ? 'on' : 'off'
+  toggleSound()
   soundIcon()
 }
 if (!document.fullscreenEnabled) $('#full').hidden = true
@@ -209,6 +180,7 @@ function modal(title, body, close = home) {
   if (!dialog.open) dialog.showModal()
 }
 function home() {
+  stopTreads()
   if (socket) {
     const s = socket
     socket = null
@@ -392,6 +364,7 @@ function pause() {
 $('#pauseGame').onclick = pause
 function showPause(value) {
   paused = value
+  if (value) stopTreads()
   clearControls()
   if (!value) return dialog.close()
   modal(
@@ -407,7 +380,8 @@ function showPause(value) {
   $('#exit').onclick = home
 }
 function update() {
-  feedback(game.events)
+  effects(game.events)
+  gameSound(game, me)
   game.events = []
   const duel = game.mode === 'duel',
     t = game.tanks[me]

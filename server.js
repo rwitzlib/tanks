@@ -11,8 +11,10 @@ function asset(url, path, mime) {
 asset('/', 'public/index.html', 'text/html; charset=utf-8')
 asset('/style.css', 'public/style.css', 'text/css')
 asset('/table.png', 'public/table.png', 'image/png')
-for (const name of ['client', 'game', 'missions', 'render'])
+for (const name of ['client', 'game', 'missions', 'render', 'sound'])
   asset('/' + name + '.js', 'public/' + name + '.js', 'text/javascript')
+for (const name of ['cannon', 'bounce', 'place', 'blast', 'treads'])
+  asset('/audio/' + name + '.wav', 'public/audio/' + name + '.wav', 'audio/wav')
 for (const [font, w] of [
   ['fredoka', 600],
   ['lilita-one', 400],

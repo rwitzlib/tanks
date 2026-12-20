@@ -90,13 +90,45 @@ test('simultaneous corner impact spends one bounce on both axes', () => {
   assert.equal(s.left, 0)
   assert.equal(g.events.length, 1)
 })
-test('a barrel touching a wall cannot fire through it', () => {
+test('a point-blank shot bursts on a crate without ricocheting or killing the shooter', () => {
   const g = arena()
   g.blocks = [{ x: 120, y: 240, k: 'crate' }]
   run(g, 1, { fire: true })
   assert.equal(g.shots.length, 0)
-  assert.equal(g.tanks[0].alive, false)
-  near(g.events.find((e) => e.type === 'bounce').x, 115)
+  assert.equal(g.tanks[0].alive, true)
+  assert.deepEqual(
+    g.events.map((e) => e.type),
+    ['contact'],
+  )
+  near(g.events[0].x, 120)
+  run(g, 1, { fire: true })
+  assert.equal(g.events.length, 1)
+})
+test('only shots aimed into the touching rail burst, and a small gap allows a ricochet', () => {
+  const g = arena()
+  g.tanks[0].x = 38.4
+  run(g, 1, { a: Math.PI, fire: true })
+  assert.deepEqual(
+    g.events.map((e) => e.type),
+    ['contact'],
+  )
+  near(g.events[0].x, 0)
+  run(g, 10, { a: 0, held: true })
+  assert.equal(g.shots.length, 1)
+  g.tanks[0].x = 39.4
+  run(g, 10, { a: Math.PI, held: true })
+  assert.equal(g.events.at(-1).type, 'bounce')
+  assert.ok(g.shots.some((s) => s.armed && s.vx > 0))
+})
+test('barrel contact follows diagonal aim and ignores pits', () => {
+  const g = arena()
+  g.blocks = [{ x: 112, y: 292, k: 'wood' }]
+  run(g, 1, { fire: true, a: Math.PI / 4 })
+  assert.equal(g.events[0].type, 'contact')
+  g.blocks[0].k = 'pit'
+  run(g, 10, { held: true, a: Math.PI / 4 })
+  assert.equal(g.shots.length, 1)
+  assert.equal(g.shots[0].armed, false)
 })
 test('stationary sentry scans while a rocket tank moves away from an incoming shot', () => {
   const g = create()
