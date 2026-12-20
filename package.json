@@ -1,0 +1,19 @@
+{
+  "name": "ricochet-tanks",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js",
+    "build": "node --check public/client.js && node --check public/render.js && node --check server.js"
+  },
+  "dependencies": {
+    "@fontsource/fredoka": "^5.3.1",
+    "@fontsource/lilita-one": "^5.3.1",
+    "ws": "^8.23.4"
+  }
+}

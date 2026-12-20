@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#5b3020" />
+    <title>Ricochet Tanks</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%232778ff'/%3E%3Cpath d='M15 2L18 11H28L20 17L23 27L15 21L7 27L10 17L2 11H12Z' fill='white'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="audio" viewBox="0 0 24 24">
+        <path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor" />
+        <path d="M16.5 8a6 6 0 010 8M19 4.5a10 10 0 010 15" />
+      </symbol>
+      <symbol id="mute" viewBox="0 0 24 24">
+        <path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor" />
+        <path d="m17 10 5 5m0-5-5 5" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" />
+      </symbol>
+      <symbol id="collapse" viewBox="0 0 24 24">
+        <path d="M8 4v5H3m13-5v5h5m0 6h-5v5M3 15h5v5" />
+      </symbol>
+      <symbol id="pause" viewBox="0 0 24 24">
+        <path d="M8 5v14m8 0V5" stroke-width="5" />
+      </symbol>
+      <symbol id="people" viewBox="0 0 28 24" fill="currentColor" stroke="none">
+        <circle cx="10" cy="7" r="5" />
+        <path
+          d="M1 20q0-7 9-7t9 7q0 2-2 2H3q-2 0-2-2M16 4a4.6 4.6 0 110 7q2-3 0-7M18 13q9 0 9 7 0 2-2 2h-4q.8-6-3-9"
+        />
+      </symbol>
+      <symbol id="enterIcon" viewBox="0 0 24 24">
+        <path d="M13 3h6q2 0 2 2v14q0 2-2 2h-6M2 12h13m-5-5 5 5-5 5" />
+      </symbol>
+      <symbol
+        id="tank"
+        viewBox="0 0 28 24"
+        fill="currentColor"
+        stroke-width="1"
+      >
+        <path
+          d="M6 12V8Q6 5 9 5h6q3 0 3 3h8v3h-8v1ZM5 14h16a4 4 0 010 8H5a4 4 0 010-8"
+        />
+        <path
+          d="M6 18h.1m4.9 0h.1m4.9 0h.1m4.9 0h.1"
+          stroke="#fff4d6"
+          stroke-width="2.7"
+        />
+      </symbol>
+      <symbol id="gamepad" viewBox="0 0 28 24">
+        <path d="M8 5h12q4 0 5 6l1 6q0 6-7-1H9q-7 7-7 1l1-6q1-6 5-6Z" />
+        <path d="M7 11h5m-2.5-2.5v5M18 12h.1m2.4-2.5h.1" />
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24">
+        <path d="m6 6 12 12M18 6 6 18" />
+      </symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="link" viewBox="0 0 24 24">
+        <path
+          d="m10 14 4-4m-6 0-3 3a4.3 4.3 0 006 6l3-3m-4-8 3-3a4.3 4.3 0 016 6l-3 3"
+        />
+      </symbol>
+    </svg>
+    <main id="home">
+      <div class="menu">
+        <h1 aria-label="Ricochet Tanks">
+          <svg viewBox="0 0 560 282" aria-hidden="true">
+            <defs>
+              <linearGradient id="gold" x2="0" y2="1">
+                <stop stop-color="#fff379" />
+                <stop offset=".47" stop-color="#ffcf26" />
+                <stop offset="1" stop-color="#ff9512" />
+              </linearGradient>
+              <linearGradient id="cream" x2="0" y2="1">
+                <stop stop-color="white" />
+                <stop offset="1" stop-color="#ffebbc" />
+              </linearGradient>
+              <g id="words">
+                <text
+                  x="22"
+                  y="98"
+                  font-size="117"
+                  textLength="516"
+                  lengthAdjust="spacingAndGlyphs"
+                  fill="url(#cream)"
+                >
+                  RICOCHET
+                </text>
+                <text
+                  x="39"
+                  y="245"
+                  font-size="194"
+                  textLength="482"
+                  lengthAdjust="spacingAndGlyphs"
+                  fill="url(#gold)"
+                >
+                  TANKS
+                </text>
+              </g>
+            </defs>
+            <g stroke-linejoin="round" stroke="#492214" stroke-width="19">
+              <use href="#words" y="15" />
+              <use href="#words" y="7" />
+              <use href="#words" />
+            </g>
+            <use href="#words" y="6" stroke="#a84b12" stroke-width="3" />
+            <use href="#words" y="-2" stroke="#fff4be" stroke-width="2" />
+            <use href="#words" />
+          </svg>
+        </h1>
+        <nav>
+          <button class="primary" id="host">
+            <svg><use href="#people" /></svg>Host game<svg>
+              <use href="#arrow" />
+            </svg>
+          </button>
+          <button id="joinRoom">
+            <svg><use href="#enterIcon" /></svg>Join game<svg>
+              <use href="#arrow" />
+            </svg>
+          </button>
+          <button id="solo">
+            <svg><use href="#tank" /></svg>Play solo<svg>
+              <use href="#arrow" />
+            </svg>
+          </button>
+        </nav>
+      </div>
+      <button class="small" id="help">
+        <svg><use href="#gamepad" /></svg>How to play
+      </button>
+    </main>
+    <section id="game" hidden>
+      <div id="hud">
+        <span id="stage"></span><span id="progress"></span
+        ><span id="stats"></span>
+      </div>
+      <canvas width="2160" height="1200" aria-label="Tank arena"></canvas>
+      <div class="touch">
+        <div id="move"><i></i></div>
+        <button id="mine">Mine</button>
+        <div id="aim"><i></i></div>
+      </div>
+    </section>
+    <div id="tools">
+      <button id="sound" aria-label="Mute" title="Mute">
+        <svg><use href="#audio" /></svg>
+      </button>
+      <button id="full" aria-label="Fullscreen" title="Fullscreen">
+        <svg><use href="#expand" /></svg>
+      </button>
+      <button id="pauseGame" aria-label="Pause" title="Pause" hidden>
+        <svg><use href="#pause" /></svg>
+      </button>
+    </div>
+    <dialog><div id="panel"></div></dialog>
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>
