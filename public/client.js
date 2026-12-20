@@ -415,7 +415,10 @@ function update() {
     ? 'Practice'
     : duel
       ? 'Duel  •  First to 5'
-      : 'Mission ' + Math.min(maps.length, game.level + 1) + ' / ' + maps.length
+      : 'Mission ' +
+        (game.phase === 'Mission clear' ? game.level : game.level + 1) +
+        ' / ' +
+        maps.length
   const progress = game.practice
     ? 'One on one'
     : duel

@@ -11,7 +11,7 @@ function asset(url, path, mime) {
 asset('/', 'public/index.html', 'text/html; charset=utf-8')
 asset('/style.css', 'public/style.css', 'text/css')
 asset('/table.png', 'public/table.png', 'image/png')
-for (const name of ['client', 'game', 'render'])
+for (const name of ['client', 'game', 'missions', 'render'])
   asset('/' + name + '.js', 'public/' + name + '.js', 'text/javascript')
 for (const [font, w] of [
   ['fredoka', 600],

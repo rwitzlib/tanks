@@ -472,6 +472,17 @@ function bullet(s, rocket) {
   box(-3, -3.3, 9, 1.5, 0.75, '#ffffffc9')
   c.restore()
 }
+const hints = {
+  1: 'Your shots bounce once',
+  2: 'Lead the gray patrols',
+  4: 'Shoot across the pits',
+  5: 'Teal missiles fly straight',
+  8: 'Watch for yellow tanks dropping mines',
+  10: 'Pink tanks chase you in bursts',
+  12: 'Green missiles bounce twice',
+  15: 'Purple tanks can bank shots and lay mines',
+  20: 'Follow the tracks of invisible tanks',
+}
 export function render(g, me, dt) {
   // Within a round only mine explosions can change the board.
   if (g.blocks.length !== blockCount) {
@@ -539,9 +550,12 @@ export function render(g, me, dt) {
   const t = g.tanks[me]
   if (g.phase === 'ready') {
     label(g.name, W / 2, H / 2, 54)
-    label('Get ready', W / 2, H / 2 + 44, 29, '#ffda48')
+    const hint = !g.practice && g.mode !== 'duel' && hints[g.level + 1]
+    label(hint || 'Get ready', W / 2, H / 2 + 44, 29, '#ffda48')
   } else if (g.phase === 'play' && !t.alive)
     label('Spectating', W / 2, H - 22, 24)
-  else if (g.phase !== 'play' && g.phase !== 'over')
+  else if (g.phase !== 'play' && g.phase !== 'over') {
     label(g.phase, W / 2, H / 2, 60, '#ffda48')
+    if (g.bonus) label('+1 life', W / 2, H / 2 + 48, 34)
+  }
 }

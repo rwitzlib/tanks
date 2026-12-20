@@ -1,4 +1,4 @@
-# Ricochet Tanks
+# Tank Game!
 
 [Play on Railway](https://ricochet-tanks-production.up.railway.app)
 
@@ -17,7 +17,7 @@ One hit knocks a tank out. You can shoot down incoming shells. Your shells bounc
 
 The dotted line points to the crosshair, including over cover. It shows your aim before any bounce. Co-op displays both players’ guides, while duels show only your own. Hold fire for a burst of up to six shots per second, subject to the five-shell limit. The tracks pivot on sharp turns and reverse when backing up. The turret stays aimed independently.
 
-Solo and co-op share ten missions. A surviving teammate brings both tanks into the next mission. Losing the whole team costs one of three shared lives and restarts the current mission. Clearing mission five earns a life. In duels the first player to score five wins.
+Solo and co-op share 20 missions. A surviving teammate brings both tanks into the next mission. Losing the whole team costs one of three shared lives and restarts the current mission. Clearing missions 5, 10 and 15 earns one extra life each. In duels the first player to score five wins.
 
 ## Mission previews and enemy practice
 

@@ -1,3 +1,6 @@
+import { maps } from './missions.js'
+export { maps }
+
 export const W = 1080,
   H = 600,
   CELL = 60,
@@ -9,198 +12,6 @@ const clamp = (x, l, h) => max(l, min(h, x))
 const delta = (a, b) => atan2(sin(b - a), cos(b - a))
 const point = (x, y) => ({ x: (x + 0.5) * CELL, y: (y + 0.5) * CELL })
 
-// Each barrier is [column, row, width, height, material]. Crates break, pits pass shots.
-export const maps = [
-  [
-    'First volley',
-    [
-      [4, 2, 1, 3],
-      [8, 4, 2, 2, 'crate'],
-      [13, 5, 1, 3],
-    ],
-    [
-      [15, 2, 'sentry'],
-      [15, 7, 'scout'],
-    ],
-  ],
-  [
-    'Crossfire',
-    [
-      [3, 4, 3, 1],
-      [8, 1, 2, 2],
-      [8, 3, 2, 4, 'pit'],
-      [8, 7, 2, 2],
-      [12, 5, 3, 1],
-    ],
-    [
-      [11, 1, 'scout'],
-      [16, 5, 'sentry'],
-      [12, 8, 'scout'],
-    ],
-  ],
-  [
-    'Split timber',
-    [
-      [4, 0, 1, 4],
-      [4, 4, 1, 2, 'crate'],
-      [7, 7, 4, 1],
-      [7, 2, 4, 1],
-      [13, 6, 1, 4],
-      [13, 4, 1, 2, 'crate'],
-    ],
-    [
-      [8, 4, 'scout'],
-      [16, 2, 'rocket'],
-      [15, 8, 'scout'],
-    ],
-  ],
-  [
-    'Pit crossings',
-    [
-      [7, 0, 1, 11, 'pit'],
-      [7, 13, 1, 3, 'pit'],
-      [14, 0, 1, 4, 'pit'],
-      [14, 7, 1, 9, 'pit'],
-      [0, 5, 6, 1, 'pit'],
-      [9, 5, 13, 1, 'pit'],
-      [0, 11, 13, 1, 'pit'],
-      [16, 11, 6, 1, 'pit'],
-    ],
-    [
-      [9, 0.9, 'sentry'],
-      [12.6, 1.85, 'scout'],
-      [10.5, 5.1, 'scout'],
-      [14.8, 4.7, 'sentry'],
-    ],
-    [
-      [5, 7.55],
-      [3, 7.55],
-    ],
-    { pitColumns: 22, pitRows: 16 },
-  ],
-  [
-    'Switchback',
-    [
-      [4, 2, 1, 6],
-      [8, 0, 1, 3],
-      [8, 3, 1, 1, 'crate'],
-      [9, 6, 1, 1, 'crate'],
-      [9, 7, 1, 3],
-      [13, 2, 1, 6],
-    ],
-    [
-      [6, 5, 'sapper'],
-      [11, 1, 'rocket'],
-      [11, 8, 'rocket'],
-      [16, 3, 'scout'],
-    ],
-  ],
-  [
-    'The bridge',
-    [
-      [3, 3, 4, 1, 'pit'],
-      [3, 6, 4, 1, 'pit'],
-      [11, 3, 4, 1, 'pit'],
-      [11, 6, 4, 1, 'pit'],
-      [8, 1, 2, 2, 'crate'],
-      [8, 7, 2, 2, 'crate'],
-      [8, 4, 2, 2],
-    ],
-    [
-      [15, 1, 'rocket'],
-      [15, 8, 'rocket'],
-      [12, 5, 'ace'],
-    ],
-  ],
-  [
-    'Toy fort',
-    [
-      [4, 1, 2, 2],
-      [4, 7, 2, 2],
-      [6, 2, 6, 1, 'crate'],
-      [6, 7, 6, 1, 'crate'],
-      [12, 1, 2, 2],
-      [12, 7, 2, 2],
-      [12, 4, 1, 2],
-      [5, 4, 1, 2],
-    ],
-    [
-      [8, 5, 'sapper'],
-      [10, 4, 'scout'],
-      [16, 5, 'ace'],
-      [9, 0, 'rocket'],
-      [9, 9, 'sentry'],
-    ],
-  ],
-  [
-    'Demolition yard',
-    [
-      [2, 2, 1, 1, 'crate'],
-      [2, 3, 1, 1],
-      [3, 3, 1, 3],
-      [2, 6, 2, 1, 'crate'],
-      [2, 7, 1, 1],
-      [6, 1, 5, 1, 'crate'],
-      [6, 7, 5, 1],
-      [14, 2, 1, 1, 'crate'],
-      [14, 3, 1, 1],
-      [13, 4, 1, 1],
-      [13, 5, 1, 1, 'crate'],
-      [13, 6, 1, 1],
-      [14, 6, 1, 2, 'crate'],
-    ],
-    [
-      [16, 0, 'sapper'],
-      [16, 2, 'rocket'],
-      [10, 4, 'sapper'],
-      [5, 6, 'sapper'],
-    ],
-    [
-      [0, 7],
-      [0, 4],
-    ],
-  ],
-  [
-    'Deep end',
-    [
-      [3, 2, 1, 6, 'pit'],
-      [6, 0, 1, 4],
-      [6, 6, 1, 4],
-      [8, 4, 2, 2, 'crate'],
-      [11, 2, 1, 6],
-      [14, 2, 1, 6, 'pit'],
-    ],
-    [
-      [5, 5, 'sapper'],
-      [8, 1, 'rocket'],
-      [9, 8, 'rocket'],
-      [12, 5, 'scout'],
-      [16, 3, 'ace'],
-    ],
-  ],
-  [
-    'Last stand',
-    [
-      [4, 1, 2, 2],
-      [4, 7, 2, 2],
-      [8, 2, 2, 1, 'pit'],
-      [8, 7, 2, 1, 'pit'],
-      [12, 1, 2, 2],
-      [12, 7, 2, 2],
-      [5, 4, 2, 2, 'crate'],
-      [11, 4, 2, 2, 'crate'],
-      [8, 4, 2, 2],
-    ],
-    [
-      [7, 1, 'ace'],
-      [7, 8, 'sapper'],
-      [10, 5, 'ace'],
-      [16, 1, 'rocket'],
-      [16, 8, 'rocket'],
-      [15, 5, 'scout'],
-    ],
-  ],
-]
 // World units per second, with weapon intervals in simulation ticks.
 export const MINE_RADIUS = 114
 export const types = {
@@ -306,7 +117,7 @@ export function create(mode = 'solo', { mission = 1, practice } = {}) {
 }
 function setup(g) {
   const duel = g.mode === 'duel'
-  const [name, walls, bots, starts, grid] = maps[g.level % maps.length]
+  const [name, walls, bots, starts, options] = maps[g.level % maps.length]
   Object.assign(g, {
     name,
     blocks: [],
@@ -314,17 +125,18 @@ function setup(g) {
     shots: [],
     mines: [],
     phase: 'ready',
+    bonus: false,
     timer: 1.65,
     round: g.round + 1,
   })
   for (const [x, y, w, h, k = 'wood'] of walls)
     for (let i = 0; i < w; i++)
       for (let j = 0; j < h; j++) {
-        if (k === 'pit' && grid) {
+        if (k === 'pit' && options?.pitColumns) {
           // Closely spaced round pits use a finer grid than wooden blocks.
           g.blocks.push({
-            x: ((x + i + 0.5) * W) / grid.pitColumns - CELL / 2,
-            y: ((y + j + 0.5) * H) / grid.pitRows - CELL / 2,
+            x: ((x + i + 0.5) * W) / options.pitColumns - CELL / 2,
+            y: ((y + j + 0.5) * H) / options.pitRows - CELL / 2,
             k,
             radius: 15,
           })
@@ -333,6 +145,13 @@ function setup(g) {
   function spawn(x, y, k = 'player') {
     const id = g.tanks.length,
       a = x > 8 ? Math.PI : 0
+    // Stagger the opening volley. The first patrols give the player extra
+    // time to line up a shot before the campaign introduces missiles.
+    const grace = g.practice ? 0 : g.level === 0 ? 110 : g.level < 4 ? 55 : 0
+    const firstShot =
+      k === 'player'
+        ? 0
+        : 60 + grace + (id % 3) * 16 + Math.floor(Math.random() * 34)
     g.tanks.push({
       ...point(x, y),
       id,
@@ -340,7 +159,7 @@ function setup(g) {
       a,
       b: a,
       alive: true,
-      cd: k === 'player' ? 0 : 55 + Math.floor(Math.random() * 55),
+      cd: firstShot,
       speed: 0,
       vx: 0,
       vy: 0,
@@ -349,8 +168,12 @@ function setup(g) {
     })
   }
   if (duel) {
-    spawn(1, 4)
-    spawn(16, 5)
+    const [[x1, y1], [x2, y2]] = options?.duelStarts ?? [
+      [1, 4],
+      [16, 5],
+    ]
+    spawn(x1, y1)
+    spawn(x2, y2)
   } else {
     spawn(...(starts?.[0] ?? [1, 6]))
     if (g.mode === 'coop') spawn(...(starts?.[1] ?? [1, 3]))
@@ -361,15 +184,17 @@ function setup(g) {
     spawn(15, 6, g.practice)
   } else if (!duel) for (const bot of bots) spawn(...bot)
 }
-function blocked(g, x, y, r) {
+export function blocked(g, x, y, r = R) {
   return (
     x < r ||
     y < r ||
     x > W - r ||
     y > H - r ||
+    // At round pits the outer tread may overhang the lip. This keeps
+    // one-pit gaps wide enough to steer through without pixel-perfect input.
     g.blocks.some((b) =>
       b.radius
-        ? hypot(x - b.x - CELL / 2, y - b.y - CELL / 2) < r + b.radius
+        ? hypot(x - b.x - CELL / 2, y - b.y - CELL / 2) < r - 6 + b.radius
         : x > b.x - r &&
           x < b.x + CELL + r &&
           y > b.y - r &&
@@ -878,7 +703,10 @@ export function tick(g, inputs) {
   } else if (!g.tanks.some((t) => t.k !== 'player' && t.alive)) {
     g.phase = 'Mission clear'
     g.level++
-    if (g.level % 5 === 0 && g.level < maps.length) g.lives++
+    if (g.level % 5 === 0 && g.level < maps.length) {
+      g.lives++
+      g.bonus = true
+    }
   } else return
   g.timer = 2
 }

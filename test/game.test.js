@@ -69,12 +69,12 @@ test('every co-op arena starts clear and a surviving teammate advances both play
     run(g, 123)
   }
   assert.equal(g.phase, 'over')
-  assert.equal(g.lives, 4)
+  assert.equal(g.lives, 6)
 })
-test('duel ends after the fifth score and can rotate past ten maps after draws', () => {
+test('duel ends after the fifth score and can rotate through all maps after draws', () => {
   const g = duel()
-  for (let i = 0; i < 12; i++) {
-    if (i < 7) g.tanks[0].alive = false
+  for (let i = 0; i < maps.length + 5; i++) {
+    if (i < maps.length) g.tanks[0].alive = false
     g.tanks[1].alive = false
     run(g, 225)
   }

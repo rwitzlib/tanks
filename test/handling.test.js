@@ -102,8 +102,9 @@ test('stationary sentry scans while a rocket tank moves away from an incoming sh
   const g = create()
   g.phase = 'play'
   g.blocks = []
-  const [, sentry, rocket] = g.tanks
-  rocket.k = 'rocket'
+  const [, sentry] = g.tanks
+  const rocket = { ...sentry, id: 2, k: 'rocket', y: 450 }
+  g.tanks.push(rocket)
   g.shots.push({
     x: rocket.x - 82,
     y: rocket.y - 2,
