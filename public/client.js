@@ -1,7 +1,10 @@
-import { create, tick, STEP, W, H, maps } from './game.js'
+import { create, tick, STEP, W, H, maps, seats } from './game.js'
 import {
   gameSound,
   menuClick,
+  musicOn,
+  toggleMusic,
+  soundtrack,
   soundOn,
   stopTreads,
   toggleSound,
@@ -34,9 +37,23 @@ function tool(id, image, title) {
 }
 function soundIcon() {
   const sound = soundOn()
-  tool('#sound', sound ? 'audio' : 'mute', sound ? 'Mute' : 'Unmute')
+  tool(
+    '#sound',
+    sound ? 'audio' : 'mute',
+    sound ? 'Mute all audio' : 'Unmute all audio',
+  )
+  tool(
+    '#music',
+    musicOn() ? 'notes' : 'quiet',
+    musicOn() ? 'Mute music' : 'Enable music',
+  )
+  $('#music').disabled = !sound
 }
 soundIcon()
+$('#music').onclick = () => {
+  toggleMusic()
+  soundIcon()
+}
 $('#sound').onclick = () => {
   toggleSound()
   soundIcon()
@@ -180,6 +197,7 @@ function modal(title, body, close = home) {
   if (!dialog.open) dialog.showModal()
 }
 function home() {
+  soundtrack(false)
   stopTreads()
   if (socket) {
     const s = socket
@@ -200,16 +218,16 @@ $('#help').onclick = () =>
     'How to play',
     '<p>Clear all ' +
       maps.length +
-      ' missions solo or together. In a duel, the first to five wins.</p>' +
+      ' missions solo or together. In Versus, the last tank standing earns a point. First to five wins.</p>' +
       (touch
         ? '<p>Drag the left stick to move. Drag the right stick to aim and fire. Tap Mine to drop one.</p>'
         : '<div class="guide"><span>Move</span><b>WASD / Arrows</b><span>Aim</span><b>Mouse</b><span>Fire</span><b>Left click</b><span>Drop mine</span><b>Space / Right click</b><span>Pause</span><b>Esc</b></div>') +
-      '<p>Your shells bounce once. One hit destroys any tank, including you or your teammate. Shoot incoming shells to stop them.</p><p>Fire across pits. Blow up crates with mines. You can have five shells and two mines in play.</p>',
+      '<p>Your shells bounce once. One hit destroys any tank, including you or your teammates. Shoot incoming shells to stop them.</p><p>Fire across pits. Blow up crates with mines. You can have five shells and two mines in play.</p>',
   )
 function host() {
   modal(
     'Host game',
-    '<div class="row"><button id="coop">Co-op</button><button id="duel">Duel</button></div><p id="description"></p><button class="primary" id="create">Create room</button>',
+    '<div class="row"><button id="coop">Co-op</button><button id="duel">Versus</button></div><p id="description"></p><button class="primary" id="create">Create room</button>',
   )
   function select(m) {
     mode = m
@@ -217,8 +235,8 @@ function host() {
       $('#' + id).classList.toggle('selected', id === mode)
     $('#description').textContent =
       m === 'duel'
-        ? 'Face off against a friend. First to five wins.'
-        : 'Team up to clear ' +
+        ? '2–5 players. Last tank standing scores. First to five wins.'
+        : '2–5 players. Clear ' +
           maps.length +
           ' missions with three shared lives.'
   }
@@ -250,25 +268,49 @@ $('#joinRoom').onclick = () => join()
 function lobby(m) {
   room = m
   me = m.me
-  const ready = m.count === 2
+  const ready = m.count >= 2
+  const lineup = seats
+    .map(({ name, paint }, i) => {
+      const present = i < m.count
+      const role = !present
+        ? 'Open'
+        : i === me
+          ? 'You'
+          : i === 0
+            ? 'Host'
+            : 'P' + (i + 1)
+      return (
+        '<span class="' +
+        (present ? 'seated' : 'empty') +
+        '" title="' +
+        name +
+        '" style="--paint:' +
+        paint[2] +
+        '">' +
+        icon('tank') +
+        role +
+        '</span>'
+      )
+    })
+    .join('')
   modal(
-    m.mode === 'duel' ? 'Duel room' : 'Co-op room',
+    m.mode === 'duel' ? 'Versus room' : 'Co-op room',
     '<p>Room code</p><div class="code">' +
       m.code +
       '</div>' +
       '<button id="copy">' +
       icon('link') +
-      'Copy invite link</button><p><span class="blue">Blue ' +
-      (me ? '• Host' : '• You') +
-      '</span> &nbsp; + &nbsp; <span class="red">Red ' +
-      (ready ? (me ? '• You' : '• Ready') : '• Waiting') +
-      '</span></p>' +
+      'Copy invite link</button><div class="lineup">' +
+      lineup +
+      '</div>' +
       (me
         ? '<p>Waiting for host to start…</p>'
         : '<button id="start" class="primary" ' +
           (ready ? '' : 'disabled') +
           '>' +
-          (ready ? 'Start game' : 'Waiting for friend…') +
+          (ready
+            ? 'Start game (' + m.count + '/' + seats.length + ')'
+            : 'Waiting for players…') +
           '</button>'),
   )
   $('#copy').onclick = async () => {
@@ -307,7 +349,13 @@ function connect(request) {
     if (m.type === 'lobby') lobby(m)
     if (m.type === 'start') {
       game = lastFrame = null
-      start(create(room.mode))
+      me = m.me
+      room.host = 0
+      start(create(room.mode, { playerCount: m.count }))
+    }
+    if (m.type === 'departure') {
+      room.host = m.host
+      if (game.phase === 'over') update()
     }
     if (m.type === 'frame') {
       if (m.g.round !== game.round) {
@@ -348,6 +396,7 @@ function start(g) {
   reset()
   dialog.close()
   game = g
+  soundtrack(true)
   paused = false
   pointer = null
   pending = 0
@@ -364,6 +413,7 @@ function pause() {
 $('#pauseGame').onclick = pause
 function showPause(value) {
   paused = value
+  soundtrack(!value)
   if (value) stopTreads()
   clearControls()
   if (!value) return dialog.close()
@@ -388,7 +438,7 @@ function update() {
   const stage = game.practice
     ? 'Practice'
     : duel
-      ? 'Duel  •  First to 5'
+      ? (game.score.length === 2 ? 'Duel' : 'Versus') + ' • First to 5'
       : 'Mission ' +
         (game.phase === 'Mission clear' ? game.level : game.level + 1) +
         ' / ' +
@@ -396,7 +446,24 @@ function update() {
   const progress = game.practice
     ? 'One on one'
     : duel
-      ? 'Blue ' + game.score[0] + ' – ' + game.score[1] + ' Red'
+      ? game.score
+          .map((score, i) =>
+            game.departed.includes(i)
+              ? ''
+              : '<span class="score' +
+                (me === i ? ' self' : '') +
+                '" aria-label="' +
+                seats[i].name +
+                ' ' +
+                score +
+                '" style="--paint:' +
+                seats[i].paint[1] +
+                '">' +
+                icon('tank') +
+                score +
+                '</span>',
+          )
+          .join('')
       : 'Lives × ' +
         game.lives +
         '    •    Enemies × ' +
@@ -407,9 +474,15 @@ function update() {
       ' • Mines ' +
       (2 - game.mines.filter((m) => m.owner === me).length)
     : ''
-  for (const [id, v] of Object.entries({ stage, progress, stats }))
+  if ($('#progress').dataset.value !== progress) {
+    $('#progress').dataset.value = progress
+    $('#progress').innerHTML = progress
+  }
+  for (const [id, v] of Object.entries({ stage, stats }))
     if ($('#' + id).textContent !== v) $('#' + id).textContent = v
   if (game.phase === 'over') {
+    soundtrack(false)
+    const host = !room || me === room.host
     const won = game.practice
       ? t.alive
       : duel
@@ -422,13 +495,13 @@ function update() {
           ? progress
           : game.level + ' of ' + maps.length + ' missions cleared') +
         '</p>' +
-        (me
+        (!host
           ? '<p>Waiting for a rematch…</p>'
           : '<button class="primary" id="again">Play again</button>') +
         '<button id="exit">Main menu</button>',
       null,
     )
-    if (!me)
+    if (host)
       $('#again').onclick = () =>
         room
           ? send({ type: 'start' })

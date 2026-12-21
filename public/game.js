@@ -92,7 +92,18 @@ export const types = {
     missile: true,
   },
 }
-export function create(mode = 'solo', { mission = 1, practice } = {}) {
+export const seats = [
+  { name: 'Blue', paint: ['#8cdcff', '#2387ff', '#1043af', '#102e75'] },
+  { name: 'Red', paint: ['#ffb496', '#ff5039', '#bd231f', '#732520'] },
+  { name: 'Lime', paint: ['#e3ffa3', '#86d921', '#438207', '#2c520f'] },
+  { name: 'Orange', paint: ['#ffe8a3', '#ff951c', '#cb5800', '#8a3703'] },
+  { name: 'Indigo', paint: ['#c9caff', '#6d60ff', '#3c30bd', '#251a7e'] },
+]
+export function create(
+  mode = 'solo',
+  { mission = 1, practice, playerCount = 2 } = {},
+) {
+  const count = mode === 'solo' ? 1 : clamp(playerCount, 2, seats.length)
   const g = {
     mode,
     level:
@@ -107,7 +118,8 @@ export function create(mode = 'solo', { mission = 1, practice } = {}) {
         ? practice
         : null,
     lives: 3,
-    score: [0, 0],
+    score: Array(count).fill(0),
+    departed: [],
     events: [],
     serial: 0,
     round: 0,
@@ -158,7 +170,7 @@ function setup(g) {
       k,
       a,
       b: a,
-      alive: true,
+      alive: !g.departed.includes(id),
       cd: firstShot,
       speed: 0,
       vx: 0,
@@ -167,22 +179,94 @@ function setup(g) {
       think: 0,
     })
   }
-  if (duel) {
-    const [[x1, y1], [x2, y2]] = options?.duelStarts ?? [
-      [1, 4],
-      [16, 5],
-    ]
-    spawn(x1, y1)
-    spawn(x2, y2)
-  } else {
-    spawn(...(starts?.[0] ?? [1, 6]))
-    if (g.mode === 'coop') spawn(...(starts?.[1] ?? [1, 3]))
-  }
+  const positions = playerStarts(g, starts, options, bots)
+  for (const pos of positions) spawn(...pos)
   if (g.practice) {
     g.name = 'Target practice'
     g.blocks = g.blocks.filter((b) => b.x !== 13 * CELL)
     spawn(15, 6, g.practice)
   } else if (!duel) for (const bot of bots) spawn(...bot)
+}
+// Rotate versus openings each round. Teammates deploy together near cover.
+function playerStarts(g, starts, options, bots) {
+  const count = g.score.length
+  const versus = g.mode === 'duel'
+  const team = starts ?? [
+    [1, 6],
+    [1, 3],
+  ]
+  if (!versus && team.length >= count) return team.slice(0, count)
+  if (count <= 2)
+    return (
+      options?.duelStarts?.slice(0, 2) ?? [
+        [1, 4],
+        [16, 5],
+      ]
+    )
+  if (versus && options?.duelStarts?.length >= count)
+    return Array.from(
+      { length: count },
+      (_, i) => options.duelStarts[(i + g.round - 1) % count],
+    )
+  const targets = {
+    3: [
+      [1, 4],
+      [14, 8],
+      [14, 1],
+    ],
+    4: [
+      [1, 1],
+      [16, 8],
+      [16, 1],
+      [1, 8],
+    ],
+    5: [
+      [1, 1],
+      [16, 8],
+      [16, 1],
+      [1, 8],
+      [8, 7],
+    ],
+  }
+  const result = versus ? [] : [...team]
+  const avoid = versus ? [] : bots.map(([x, y]) => point(x, y))
+  const cells = []
+  for (let x = 0; x < W / CELL; x++)
+    for (let y = 0; y < H / CELL; y++) {
+      const p = point(x, y)
+      if (!blocked(g, p.x, p.y)) cells.push({ ...p, tile: [x, y] })
+    }
+  const center = point(
+    (team[0][0] + team[1][0]) / 2,
+    (team[0][1] + team[1][1]) / 2,
+  )
+  while (result.length < count) {
+    const target = versus
+      ? point(...targets[count][(result.length + g.round - 1) % count])
+      : center
+    const occupied = result.map((pos) => point(...pos))
+    let best,
+      cost = Infinity
+    for (const p of cells) {
+      const gap = min(...occupied.map((q) => dist(p, q)))
+      if (gap < CELL) continue
+      const enemy = min(...avoid.map((q) => dist(p, q)))
+      // Prefer open firing lanes over positions with the muzzle in a wall.
+      const forward = p.x < W / 2 ? BARREL_LENGTH : -BARREL_LENGTH
+      const wall = impact(g, p, forward, 0, 0)
+      const value =
+        dist(p, target) +
+        max(0, 115 - gap) * 2 +
+        max(0, 220 - enemy) * 4 +
+        (wall ? 90 : 0)
+      if (value < cost) {
+        best = p.tile
+        cost = value
+      }
+    }
+    result.push(best)
+  }
+  return result
 }
 export function blocked(g, x, y, r = R) {
   return (
@@ -697,13 +781,9 @@ export function tick(g, inputs) {
   projectiles(g)
   const alive = players.filter((t) => t.alive)
   if (g.mode === 'duel') {
-    if (alive.length === 2) return
+    if (alive.length > 1) return
     if (alive.length) g.score[alive[0].id]++
-    g.phase = alive.length
-      ? alive[0].id
-        ? 'Red scores'
-        : 'Blue scores'
-      : 'Draw'
+    g.phase = alive.length ? seats[alive[0].id].name + ' scores' : 'Draw'
     g.level++
   } else if (!alive.length) {
     g.lives--

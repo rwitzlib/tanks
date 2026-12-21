@@ -81,6 +81,38 @@ test('duel ends after the fifth score and can rotate through all maps after draw
   assert.equal(g.phase, 'over')
   assert.deepEqual(g.score, [5, 0])
 })
+test('a five-way match scores only the last survivor and ends at five', () => {
+  const g = create('duel', { playerCount: 5 })
+  for (let round = 0; round < 5; round++) {
+    run(g, 100)
+    for (const t of g.tanks.slice(0, 3)) t.alive = false
+    tick(g, [])
+    assert.equal(g.phase, 'play')
+    g.tanks[3].alive = false
+    tick(g, [])
+    assert.equal(g.phase, 'Indigo scores')
+    assert.deepEqual(g.score, [0, 0, 0, 0, round + 1])
+    run(g, 121)
+  }
+  assert.equal(g.phase, 'over')
+})
+test('co-op revives only connected players and charges one life for a team wipe', () => {
+  const g = create('coop', { playerCount: 5 })
+  g.departed.push(1)
+  run(g, 100)
+  for (const t of g.tanks) t.alive = t.id === 4
+  tick(g, [])
+  assert.equal(g.phase, 'Mission clear')
+  run(g, 222)
+  assert.deepEqual(
+    g.tanks.slice(0, 5).map((t) => t.alive),
+    [true, false, true, true, true],
+  )
+  for (const t of g.tanks.slice(0, 5)) t.alive = false
+  tick(g, [])
+  assert.equal(g.lives, 2)
+  assert.equal(g.phase, 'Team down')
+})
 test('solo defeat spends one life per attempt', () => {
   const g = create()
   for (let i = 0; i < 3; i++) {

@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { WebSocket } from 'ws'
 
 test(
-  'private room lifecycle across three clients',
+  'five-player lobby, host transfer, full room, stable input slots and disconnects',
   { timeout: 10000 },
   async (t) => {
     const app = spawn(process.execPath, ['server.js'], {
@@ -42,40 +42,59 @@ test(
         close: () => socket.close(),
       }
     }
-    const [host, guest, extra] = await Promise.all([
-      client(),
-      client(),
-      client(),
-    ])
+    const [host, guest, third, fourth, fifth, extra] = await Promise.all(
+      Array.from({ length: 6 }, client),
+    )
     host.send('host', { mode: 'coop' })
     const { code } = await host.next('lobby')
     assert.match(code, /^[A-Z2-9]{5}$/)
     guest.send('join', { code })
     assert.equal((await guest.next()).me, 1)
     assert.equal((await host.next()).count, 2)
-    extra.send('join', { code })
-    assert.match((await extra.next()).message, /full/)
-    // Leaving acts as a barrier on this socket. A guest cannot start the game.
     guest.send('start')
     guest.send('leave')
-    assert.equal((await host.next()).type, 'error')
-    host.send('host', { mode: 'coop' })
-    const second = await host.next('lobby')
-    guest.send('join', { code: second.code })
-    assert.equal((await guest.next()).type, 'lobby')
-    assert.equal((await host.next()).count, 2)
-    host.send('start')
-    assert.equal((await guest.next()).type, 'start')
+    assert.equal((await host.next()).count, 1)
+    for (const [i, p] of [guest, third, fourth, fifth].entries()) {
+      p.send('join', { code })
+      assert.equal((await p.next()).me, i + 1)
+      assert.equal((await host.next()).count, i + 2)
+    }
+    extra.send('join', { code })
+    assert.match((await extra.next()).message, /full/)
+    host.send('leave')
+    for (let count = 3; count <= 5; count++)
+      assert.equal((await guest.next()).count, count)
+    assert.equal((await guest.next()).me, 0)
+    host.send('join', { code })
+    assert.equal((await host.next()).me, 4)
+    guest.send('start')
+    assert.equal((await guest.next('start')).count, 5)
+    assert.equal((await host.next('start')).me, 4)
     const initial = await host.next('frame')
-    assert.equal(initial.g.mode, 'coop')
-    assert.equal(initial.g.tanks.filter((o) => o.k === 'player').length, 2)
-    guest.send('pause')
+    assert.equal(initial.g.tanks.filter((t) => t.k === 'player').length, 5)
+    third.send('pause')
     assert.equal((await host.next('pause')).paused, true)
-    host.send('pause')
-    assert.equal((await host.next('pause')).paused, false)
     guest.close()
+    assert.equal((await host.next('departure')).host, 1)
+    extra.send('join', { code })
+    assert.match((await extra.next()).message, /already started/)
+    third.send('pause')
+    assert.equal((await host.next('pause')).paused, false)
+    let g
+    do {
+      g = (await host.next('frame')).g
+    } while (g.phase !== 'play')
+    assert.equal(g.tanks[0].alive, false)
+    host.send('input', { x: 0, y: 0, a: 0, mine: true })
+    do {
+      g = (await host.next('frame')).g
+    } while (!g.mines.length)
+    assert.equal(g.mines[0].owner, 4)
+    third.close()
+    fourth.close()
+    fifth.close()
     assert.match((await host.next('error')).message, /left/)
-    extra.send('join', { code: second.code })
+    extra.send('join', { code })
     assert.match((await extra.next()).message, /not found/)
   },
 )

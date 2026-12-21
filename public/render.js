@@ -1,12 +1,10 @@
-import { W, H, MINE_RADIUS, types, BARREL_LENGTH } from './game.js'
+import { W, H, MINE_RADIUS, seats, types, BARREL_LENGTH } from './game.js'
 const canvas = document.querySelector('canvas')
 const c = canvas.getContext('2d')
 c.scale(2, 2)
 const { sin, cos, PI } = Math,
   tau = PI * 2
 const colors = {
-  blue: ['#8cdcff', '#2387ff', '#1043af', '#102e75'],
-  red: ['#ffb496', '#ff5039', '#bd231f', '#732520'],
   sentry: ['#ffd797', '#b67c4c', '#7b462d', '#4a2c24'],
   scout: ['#eef3fd', '#9fa8b4', '#596371', '#343b4a'],
   rocket: ['#b7fffc', '#20c9d2', '#00899b', '#034654'],
@@ -168,7 +166,7 @@ const last = new Map(),
 let shake = 0
 function tank(t, hidden) {
   const [hi, mid, low, dark] =
-    colors[t.k === 'player' ? (t.id ? 'red' : 'blue') : t.k]
+    t.k === 'player' ? seats[t.id].paint : colors[t.k]
   c.save()
   c.translate(t.x, t.y)
   const prev = last.get(t.id)
@@ -310,10 +308,9 @@ function aimGuide(t, local) {
         ),
       )
   const end = t.target ?? { x: x + range * dx, y: y + range * dy }
-  const color = t.id ? '#f52f44' : '#068cff',
-    edge = t.id ? '#a31532' : '#0659ba'
+  const [, color, edge] = seats[t.id].paint
   c.save()
-  const strength = local ? 1 : 0.75
+  const strength = local ? 1 : 0.46
   // Anchor the pattern at the reticle. Only the dot at the muzzle fades in/out.
   for (let d = 34; d < range - 40; d += 34) {
     const px = end.x + ((x - end.x) * d) / range,
@@ -324,9 +321,14 @@ function aimGuide(t, local) {
     circle(px, py, 3.1, color)
     circle(px - 0.8, py - 1, 1.35, '#ffffff88')
   }
+  c.restore()
+  return { end, strength, color, edge, id: t.id }
+}
+function reticle({ end, strength, color, edge, id }) {
+  c.save()
   c.globalAlpha = strength
   c.translate(end.x, end.y)
-  c.rotate(t.id ? 0 : PI / 4)
+  c.rotate(id % 2 ? 0 : PI / 4)
   shadow(3, 1, 1, '#54200688')
   for (let i = 0; i < 4; i++) {
     c.rotate(PI / 2)
@@ -484,17 +486,6 @@ function bullet(s, rocket) {
   box(-3, -3.3, 9, 1.5, 0.75, '#ffffffc9')
   c.restore()
 }
-const hints = {
-  1: 'Your shots bounce once',
-  2: 'Lead the gray patrols',
-  4: 'Shoot across the pits',
-  5: 'Teal missiles fly straight',
-  8: 'Watch for yellow tanks dropping mines',
-  10: 'Pink tanks chase you in bursts',
-  12: 'Green missiles bounce twice',
-  15: 'Purple tanks can bank shots and lay mines',
-  20: 'Follow the tracks of invisible tanks',
-}
 export function render(g, me, dt) {
   // Within a round only mine explosions can change the board.
   if (g.blocks.length !== blockCount) {
@@ -522,14 +513,17 @@ export function render(g, me, dt) {
     )
   }
   drawTrails(g, dt)
-  for (const t of g.tanks)
-    if (t.alive && t.k === 'player' && (t.id === me || g.mode === 'coop'))
-      aimGuide(t, t.id === me)
+  const allies = []
+  if (g.mode === 'coop' && g.phase === 'play')
+    for (const t of g.tanks)
+      if (t.alive && t.k === 'player' && t.id !== me)
+        allies.push(aimGuide(t, false))
+  const local = g.tanks[me].alive && aimGuide(g.tanks[me], true)
   for (const t of g.tanks)
     if (t.alive) {
       tank(t, t.k === 'white' && g.phase !== 'ready')
       if (t.k === 'player' && (g.phase === 'ready' || t.id === me)) {
-        const col = t.id ? '#ff6353' : '#399dff'
+        const col = seats[t.id].paint[1]
         if (g.phase === 'ready')
           label(t.id === me ? 'YOU' : 'P' + (t.id + 1), t.x, t.y - 44, 19)
         c.fillStyle = col
@@ -562,12 +556,13 @@ export function render(g, me, dt) {
   const t = g.tanks[me]
   if (g.phase === 'ready') {
     label(g.name, W / 2, H / 2, 54)
-    const hint = !g.practice && g.mode !== 'duel' && hints[g.level + 1]
-    label(hint || 'Get ready', W / 2, H / 2 + 44, 29, '#ffda48')
   } else if (g.phase === 'play' && !t.alive)
     label('Spectating', W / 2, H - 22, 24)
   else if (g.phase !== 'play' && g.phase !== 'over') {
     label(g.phase, W / 2, H / 2, 60, '#ffda48')
     if (g.bonus) label('+1 life', W / 2, H / 2 + 48, 34)
   }
+  // Draw sights in screen space, above tanks, impact effects and camera shake.
+  for (const sight of allies) reticle(sight)
+  if (local) reticle(local)
 }

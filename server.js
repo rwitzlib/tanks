@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { randomInt } from 'node:crypto'
 import { WebSocketServer } from 'ws'
-import { create, tick, STEP, W, H } from './public/game.js'
+import { create, tick, STEP, W, H, seats } from './public/game.js'
 
 const files = new Map()
 function asset(url, path, mime) {
@@ -10,6 +10,7 @@ function asset(url, path, mime) {
 }
 asset('/', 'public/index.html', 'text/html; charset=utf-8')
 asset('/style.css', 'public/style.css', 'text/css')
+asset('/audio/patrol.mp3', 'public/audio/patrol.mp3', 'audio/mpeg')
 asset('/table.png', 'public/table.png', 'image/png')
 for (const name of ['client', 'game', 'missions', 'render', 'sound'])
   asset('/' + name + '.js', 'public/' + name + '.js', 'text/javascript')
@@ -54,18 +55,32 @@ const send = (s, msg) => {
     s.send(JSON.stringify(msg))
 }
 function broadcast(room, msg) {
-  for (const s of room.peers) send(s, msg)
+  const data = JSON.stringify(msg)
+  for (const s of room.peers)
+    if (s.readyState === 1 && s.bufferedAmount < 65536) s.send(data)
 }
 function leave(s) {
   const r = s.room
   if (!r) return
-  rooms.delete(r.code)
-  for (const p of r.peers) {
-    p.room = null
-    p.input = {}
-    if (p !== s)
-      send(p, { type: 'error', message: 'Your friend left the room.' })
+  s.room = null
+  s.input = {}
+  r.peers = r.peers.filter((p) => p !== s)
+  if (!r.peers.length) return rooms.delete(r.code)
+  if (!r.game) return lobby(r)
+  if (r.peers.length === 1) {
+    rooms.delete(r.code)
+    const [last] = r.peers
+    last.room = null
+    last.input = {}
+    return send(last, {
+      type: 'error',
+      message: 'Everyone else left the room.',
+    })
   }
+  // Tank ids stay stable until the rematch, including owners of live shells.
+  r.game.departed.push(s.seat)
+  r.game.tanks[s.seat].alive = false
+  broadcast(r, { type: 'departure', seat: s.seat, host: r.peers[0].seat })
 }
 function roomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -104,7 +119,8 @@ function handle(s, m) {
     } else if (m.type === 'join') {
       const room = rooms.get(m.code)
       if (!room) return error('Room not found. Check the code.')
-      if (room.peers.length >= 2) return error('This room is full.')
+      if (room.peers.length >= seats.length) return error('This room is full.')
+      if (room.game) return error('This match has already started.')
       s.room = room
       room.peers.push(s)
       lobby(room)
@@ -114,12 +130,17 @@ function handle(s, m) {
   if (
     m.type === 'start' &&
     r.peers[0] === s &&
-    r.peers.length === 2 &&
+    r.peers.length >= 2 &&
     (!r.game || r.game.phase === 'over')
   ) {
-    r.game = create(r.mode)
+    const count = r.peers.length
+    r.game = create(r.mode, { playerCount: count })
     r.paused = false
-    broadcast(r, { type: 'start' })
+    for (const [me, p] of r.peers.entries()) {
+      p.seat = me
+      p.input = {}
+      send(p, { type: 'start', me, count })
+    }
   }
   if (!r.game || r.game.phase === 'over') return
   if (m.type === 'pause') {
@@ -197,10 +218,10 @@ setInterval(() => {
     for (const r of rooms.values()) {
       const g = r.game
       if (!g || r.paused || g.phase === 'over') continue
-      tick(
-        g,
-        r.peers.map((s) => (Date.now() - s.updated > 400 ? {} : s.input)),
-      )
+      const inputs = []
+      for (const s of r.peers)
+        if (Date.now() - s.updated <= 400) inputs[s.seat] = s.input
+      tick(g, inputs)
       for (const p of r.peers) {
         p.input.fire = false
         p.input.mine = false

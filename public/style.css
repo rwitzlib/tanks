@@ -270,11 +270,40 @@ input,
 #notice:empty {
   display: none;
 }
-.blue {
-  color: #1167d9;
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  font-size: 0.86rem;
 }
-.red {
-  color: #cd3626;
+.lineup span {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+.lineup svg,
+.score svg {
+  color: var(--paint);
+  width: 2.1em;
+  height: 1.8em;
+}
+.lineup .empty {
+  --paint: #b38b62 !important;
+  color: #906740;
+}
+.score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  margin: 0 0.23em;
+  border-bottom: 0.1em solid transparent;
+}
+.score svg {
+  width: 1.18em;
+  height: 1em;
+  filter: drop-shadow(0 1px 1px #482412);
+}
+.score.self {
+  border-color: currentColor;
 }
 .guide {
   display: grid;
@@ -311,7 +340,7 @@ canvas {
   left: 2vw;
   gap: 2vw;
   align-items: center;
-  font: normal min(3.2vh, 3.3vw) Lilita;
+  font: normal min(3.2vh, 1.96vw) Lilita;
   color: #fff4db;
   text-shadow: 0 0.1em 0.1em #482412;
 }
@@ -319,6 +348,7 @@ canvas {
   color: #ffdf75;
 }
 #game:not([hidden]) ~ #tools {
+  gap: min(0.6rem, 0.68vw);
   top: 1.3vh;
 }
 #game:not([hidden]) ~ #tools button {
@@ -418,7 +448,12 @@ canvas {
     top: 15%;
     width: 96%;
     justify-content: center;
-    font-size: 4vw;
+    font-size: 3.55vw;
+    flex-wrap: wrap;
+  }
+  #stats {
+    width: 100%;
+    text-align: center;
   }
   #game:not([hidden]) ~ #tools button {
     font-size: 1rem;

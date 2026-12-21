@@ -2,7 +2,7 @@
 
 [Play on Railway](https://ricochet-tanks-production.up.railway.app)
 
-Select **Host game**, choose **Co-op** or **Duel**, then **Create room**. Send the invite link to your friend. They can also use **Join game** and enter the five-character code. The host starts the match once both tanks are ready.
+Select **Host game**, choose **Co-op** or **Versus**, then **Create room**. Share the invite link or the five-character room code. The host can start with 2–5 players. Everyone joins before the match begins.
 
 ## Controls
 
@@ -11,13 +11,13 @@ Select **Host game**, choose **Co-op** or **Duel**, then **Create room**. Send t
 | Drive | WASD or arrow keys | Left stick |
 | Aim and shoot | Mouse and left click, hold to repeat | Drag right stick |
 | Drop mine | Space or right click | Mine button |
-| Pause both players | Escape or pause button | Pause button |
+| Pause the game | Escape or pause button | Pause button |
 
-One hit knocks a tank out. You can shoot down incoming shells. Your shells bounce once and can hit either player. If the barrel touches a wall or crate when you fire, the shell bursts harmlessly on contact. Each tank can have five shots and two mines in play. Mines break crates and trigger other mines. Pits block movement but allow shots over them.
+One hit knocks a tank out. You can shoot down incoming shells. Your shells bounce once and can hit any player. If the barrel touches a wall or crate when you fire, the shell bursts harmlessly on contact. Each tank can have five shots and two mines in play. Mines break crates and trigger other mines. Pits block movement but allow shots over them.
 
-The dotted line points to the crosshair, including over cover. It shows your aim before any bounce. Co-op displays both players’ guides, while duels show only your own. Hold fire for a burst of up to six shots per second, subject to the five-shell limit. The tracks pivot on sharp turns and reverse when backing up. The turret stays aimed independently.
+The dotted line points to the crosshair, including over cover. It shows your aim before any bounce. Co-op shows teammates’ guides at reduced opacity. Versus shows only your own. Hold fire for a burst of up to six shots per second, subject to the five-shell limit. The tracks pivot on sharp turns and reverse when backing up. The turret stays aimed independently.
 
-Solo and co-op share 20 missions. A surviving teammate brings both tanks into the next mission. Losing the whole team costs one of three shared lives and restarts the current mission. Clearing missions 5, 10 and 15 earns one extra life each. In duels the first player to score five wins.
+Solo and co-op share 20 missions. A surviving teammate brings the whole team into the next mission. Losing the whole team costs one of three shared lives and restarts the current mission. Clearing missions 5, 10 and 15 earns one extra life each. Versus is a duel for two or a free-for-all with three to five players. The last tank standing scores a point. First to five wins. Your tank is underlined on the scoreboard.
 
 ## Mission previews and enemy practice
 
@@ -39,15 +39,17 @@ Each link below starts a single round against one enemy. The color roles, shot c
 
 ## Local development
 
-Use Node.js 22 or newer. Run `npm ci`, then `npm start` and open [localhost](http://localhost:3000). For two-player testing open a second browser window. Run `npm test` for simulation tests and `npm run build` for syntax checks.
+Use Node.js 22 or newer. Run `npm ci`, then `npm start` and open [localhost](http://localhost:3000). For multiplayer testing open additional browser windows. Run `npm test` for simulation tests and `npm run build` for syntax checks.
 
 ## Deployment
 
-The Railway project and service are both named `ricochet-tanks`. The initial deployment uses the Railway CLI from this directory. After linking the project, redeploy with `railway up --service ricochet-tanks`. The service listens on the injected `PORT` and exposes `/health` and `/play` for health checks and WebSockets. Use a single replica. Rooms are held in memory and end on disconnect or redeployment. No accounts or database are needed.
+The Railway project and service are both named `ricochet-tanks`. The initial deployment uses the Railway CLI from this directory. After linking the project, redeploy with `railway up --service ricochet-tanks`. The service listens on the injected `PORT` and exposes `/health` and `/play` for health checks and WebSockets. Use a single replica. Rooms are held in memory and end on redeployment. Matches continue while at least two players remain. If the host leaves, the next player becomes host. No accounts or database are needed.
 
 See [ART.md](ART.md) for the menu artwork and generation prompt. Game graphics and audio are produced by Canvas and Web Audio.
 
-## Sound credits
+## Music and sound credits
+
+[**Pocket Patrol**](public/audio/patrol.mp3) is an original 64-second loop. The music note toggles the soundtrack and the speaker mutes all audio. Both preferences are saved locally. Run `node tools/score.mjs` with FFmpeg installed to synthesize the recording from the score.
 
 The game serves five edited mono WAV files locally. The mixes combine original synthesis with [CC0](https://creativecommons.org/publicdomain/zero/1.0/) recordings.
 

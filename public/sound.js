@@ -42,12 +42,82 @@ function unlock() {
     })
   }
   if (context.state === 'suspended') context.resume()
+  syncMusic()
 }
 document.addEventListener('pointerdown', unlock)
 document.addEventListener('keydown', unlock)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopTreads()
+  syncMusic()
 })
+
+let musicEnabled = localStorage.music !== 'off'
+let playing = false,
+  loading = false,
+  song,
+  music,
+  offset = 0
+export function musicOn() {
+  return musicEnabled
+}
+export function toggleMusic() {
+  musicEnabled = !musicEnabled
+  localStorage.music = musicEnabled ? 'on' : 'off'
+  syncMusic()
+}
+export function soundtrack(active) {
+  playing = active
+  syncMusic()
+}
+// Keep one musical timeline through round changes. Resume from the same
+// phrase after a pause, even if the audio finished loading while paused.
+function syncMusic() {
+  const audible =
+    context && playing && enabled && musicEnabled && !document.hidden
+  if (!audible) {
+    if (!music) return
+    const now = context.currentTime
+    offset = (now - music.started) % song.duration
+    music.gain.gain.setTargetAtTime(0, now, 0.025)
+    music.source.stop(now + 0.14)
+    music = null
+    return
+  }
+  if (music || loading) return
+  if (!song) {
+    loading = true
+    fetch('/audio/patrol.mp3')
+      .then((response) => {
+        if (!response.ok) throw new Error(response.statusText)
+        return response.arrayBuffer()
+      })
+      .then((bytes) => context.decodeAudioData(bytes))
+      .then((buffer) => {
+        song = buffer
+        loading = false
+        syncMusic()
+      })
+      .catch((error) => {
+        console.warn('Music unavailable', error)
+        // Avoid repeated requests from the gesture handler on a poor connection.
+        setTimeout(() => {
+          loading = false
+          syncMusic()
+        }, 30000)
+      })
+    return
+  }
+  const source = context.createBufferSource(),
+    gain = context.createGain(),
+    now = context.currentTime
+  source.buffer = song
+  source.loop = true
+  source.connect(gain).connect(master)
+  gain.gain.value = 0
+  gain.gain.setTargetAtTime(0.245, now, 0.08)
+  source.start(now, offset)
+  music = { source, gain, started: now - offset }
+}
 
 export function soundOn() {
   return enabled
@@ -56,7 +126,10 @@ export function toggleSound() {
   enabled = !enabled
   localStorage.sound = enabled ? 'on' : 'off'
   if (enabled) unlock()
-  else stopTreads()
+  else {
+    stopTreads()
+    syncMusic()
+  }
   if (master)
     master.gain.setTargetAtTime(enabled ? 1 : 0, context.currentTime, 0.006)
 }

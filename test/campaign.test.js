@@ -23,7 +23,7 @@ test('20 unique missions introduce each enemy specialty in stages', () => {
   })
 })
 
-test('each opponent and teammate is reachable after breaking crates', () => {
+test('all multiplayer spawns are clear and reachable after breaking crates', () => {
   // Flood fill using the same tank clearance as the simulation. The fine
   // grid also checks passages between the round pits on mission four.
   const step = 10,
@@ -31,23 +31,36 @@ test('each opponent and teammate is reachable after breaking crates', () => {
     rows = H / step
   const cell = (t) => Math.round(t.x / step) + Math.round(t.y / step) * cols
   for (let mission = 1; mission <= maps.length; mission++) {
-    const g = create('coop', { mission })
-    for (const t of g.tanks) {
-      assert.ok(!blocked(g, t.x, t.y), g.name + ' obstructed spawn ' + t.id)
-      for (const o of g.tanks)
-        if (o !== t) assert.ok(Math.hypot(t.x - o.x, t.y - o.y) >= 42, g.name)
-    }
-    g.blocks = g.blocks.filter((b) => b.k !== 'crate')
-    const seen = new Set([cell(g.tanks[0])])
-    for (const i of seen) {
-      for (const j of [i - 1, i + 1, i - cols, i + cols]) {
-        if (j < 0 || j >= cols * rows || seen.has(j)) continue
-        if (!blocked(g, (j % cols) * step, Math.floor(j / cols) * step))
-          seen.add(j)
+    for (const mode of ['coop', 'duel'])
+      for (let playerCount = 2; playerCount <= 5; playerCount++) {
+        const g = create(mode, { mission, playerCount })
+        assert.equal(
+          g.tanks.filter((t) => t.k === 'player').length,
+          playerCount,
+        )
+        for (const t of g.tanks) {
+          assert.ok(!blocked(g, t.x, t.y), g.name + ' obstructed spawn ' + t.id)
+          for (const o of g.tanks)
+            if (o !== t)
+              assert.ok(Math.hypot(t.x - o.x, t.y - o.y) >= 42, g.name)
+        }
+        g.blocks = g.blocks.filter((b) => b.k !== 'crate')
+        const seen = new Set([cell(g.tanks[0])])
+        for (const i of seen) {
+          for (const j of [i - 1, i + 1, i - cols, i + cols]) {
+            if (j < 0 || j >= cols * rows || seen.has(j)) continue
+            if (!blocked(g, (j % cols) * step, Math.floor(j / cols) * step))
+              seen.add(j)
+          }
+        }
+        for (const t of g.tanks)
+          assert.ok(
+            seen.has(cell(t)),
+            [g.name, mode, playerCount, 'unreachable', t.id, t.x, t.y].join(
+              ' ',
+            ),
+          )
       }
-    }
-    for (const t of g.tanks)
-      assert.ok(seen.has(cell(t)), g.name + ' unreachable ' + t.id)
   }
 })
 

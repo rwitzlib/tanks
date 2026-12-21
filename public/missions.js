@@ -62,8 +62,22 @@ export const maps = [
     [
       [5, 7.55],
       [3, 7.55],
+      // The left pocket above the pit row has no ground exit.
+      [1, 8],
+      [3, 9],
+      [5, 9],
     ],
-    { pitColumns: 22, pitRows: 16 },
+    {
+      pitColumns: 22,
+      pitRows: 16,
+      duelStarts: [
+        [1, 8],
+        [16, 1],
+        [8, 4],
+        [16, 8],
+        [7, 1],
+      ],
+    },
   ],
   [
     'Switchback',
